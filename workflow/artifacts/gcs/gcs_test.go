@@ -7,10 +7,16 @@ import (
 	"net/url"
 	"testing"
 
+	"github.com/stretchr/testify/require"
 	"google.golang.org/api/googleapi"
 
 	argoErrors "github.com/argoproj/argo-workflows/v3/errors"
 )
+
+func TestNewGCSClientRejectsUserCredentials(t *testing.T) {
+	_, err := newGCSClientWithCredential(`{"type":"authorized_user","client_id":"id","client_secret":"secret","refresh_token":"token"}`)
+	require.ErrorContains(t, err, `expected type "service_account", found "authorized_user"`)
+}
 
 type tlsHandshakeTimeoutError struct{}
 
